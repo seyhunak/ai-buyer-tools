@@ -207,6 +207,20 @@ export const tools: Tool[] = [
       { q: "How many cases do I need?", a: "It depends on how often A and B disagree, not on accuracy. The calculator uses Connor's formula with the disagreement rate you measured: a change that flips 8% of answers needs about 1,600 cases to find a 2-point gain at 95% confidence and 80% power. A change that flips 2% needs about 400." },
     ],
   },
+  {
+    slug: "llm-rate-limit-planner",
+    name: "LLM rate limit planner",
+    short: "How long a backlog takes under your API rate limits, and how many workers to run",
+    description: "How fast a backlog of LLM work can run under your rate limits: time to clear, the limit that binds, the workers worth running, and what a deadline needs.",
+    intro: "A pilot runs fine on 200 documents. Then the backlog of 40,000 goes in, and the job crawls, or fills the logs with 429 errors. Four ceilings apply at once: requests per minute, input tokens per minute, output tokens per minute, and how many calls you keep in flight. The lowest one sets the pace. Enter your workload and the limits from your provider's console, and you get the time to clear the backlog, which limit binds, how many calls in flight are worth running, and what you would need to meet a deadline.",
+    faqs: [
+      { q: "Where do I find my limits?", a: "In your provider's console, on the limits or rate-limits page for your organisation. They usually rise with your usage tier and are set per model, so read the row for the model you will run. If you call through a cloud platform such as Amazon Bedrock or Google Vertex AI, its quotas apply instead, and they may be set per region." },
+      { q: "Do cached tokens count toward the input limit?", a: "On current Claude models, tokens read from the prompt cache do not count toward the input-tokens-per-minute limit, so a long cached system prompt costs you no throughput. That is why the box is off by default. Other providers and older models may count them; check the rate-limit documentation before relying on it." },
+      { q: "How many workers should I run?", a: "Enough to reach the lowest rate limit and no more. By Little's law, the calls in flight equal the calls per minute times the seconds per call, divided by 60. Fewer workers leave the limit unused. More workers do not go faster: they collect 429 errors, and every retry adds load. Retry with exponential backoff and jitter, and honour the retry-after header." },
+      { q: "Why plan below 100% of the limit?", a: "Limits are enforced over short windows, so bursts can trip them even when the per-minute average is under. Other jobs and your live traffic share the same organisation limit. Planning at 70–80% leaves room for both, and for the latency of a slow minute." },
+      { q: "What if the deadline is not met?", a: "The result lists the limit each dimension would need. Lower the binding one first: trim the prompt or cache more of it if input tokens bind, cap max_tokens or shorten the output if output tokens bind, or add workers if concurrency binds. Then ask your provider for a higher tier. If the work can wait up to 24 hours, the Batch API has its own queue and halves the price." },
+    ],
+  },
 ]
 
 export const getTool = (slug: string) => tools.find((t) => t.slug === slug) ?? null

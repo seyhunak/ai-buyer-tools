@@ -16,6 +16,7 @@ import EscalationThreshold from "@/components/tools/EscalationThreshold"
 import RagVsLongContext from "@/components/tools/RagVsLongContext"
 import AgentReliability from "@/components/tools/AgentReliability"
 import EvalAbTest from "@/components/tools/EvalAbTest"
+import RateLimitPlanner from "@/components/tools/RateLimitPlanner"
 import ShareResult from "@/components/tools/ShareResult"
 import "./theme.css"
 import "@/components/tools/tools.css"
@@ -36,6 +37,7 @@ const UI: Record<string, ComponentType> = {
   "rag-vs-long-context-calculator": RagVsLongContext,
   "agent-reliability-calculator": AgentReliability,
   "llm-eval-ab-test-calculator": EvalAbTest,
+  "llm-rate-limit-planner": RateLimitPlanner,
 }
 
 // Hash routes (#/ai-token-cost-estimator) so the build works on any static host.

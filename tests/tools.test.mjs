@@ -566,3 +566,38 @@ test('eval a/b: sample sizes', () => {
   assert.ok(unpairedSampleSize(0.9, 0.02) > pairedSampleSize(0.08, 0.02))
   assert.ok(pairedSampleSize(0.08, 0.02, 95, 90) > pairedSampleSize(0.08, 0.02, 95, 80))
 })
+
+// --- rate limit planner
+import { plan, DEFAULT_RATE } from '../src/lib/tools/rate-limit.ts'
+
+test('rate limit planner: the lowest ceiling sets the pace', () => {
+  const r = plan(DEFAULT_RATE)
+  // 50 in flight × 60 / 12 s = 250 calls/min, under ITPM 2M × 0.8 / 6,000 = 266.7
+  assert.equal(r.binding, 'concurrency')
+  close(r.callsPerMin, 250)
+  close(r.hoursToClear, 120000 / 250 / 60)
+  close(r.jobsPerHour, 250 * 60 / 3)
+  assert.deepEqual(r.ceilings.map(c => c.limiter), ['concurrency', 'input tokens', 'output tokens', 'requests'])
+  // Little's law: 266.7/min × 12 s / 60 = 53.3 → 54 calls in flight reach the token limit
+  assert.equal(r.usefulConcurrency, 54)
+  assert.equal(r.deadline.met, true)
+})
+
+test('rate limit planner: cache reads, headroom, zero limits and deadlines', () => {
+  const counted = plan({ ...DEFAULT_RATE, cacheCounts: true, concurrency: 0 })
+  assert.equal(counted.binding, 'input tokens')
+  close(counted.callsPerMin, 1_600_000 / 14000)
+  const full = plan({ ...DEFAULT_RATE, headroomPct: 100, concurrency: 0 })
+  close(full.callsPerMin, 2_000_000 / 6000)
+  const none = plan({ ...DEFAULT_RATE, rpm: 0, itpm: 0, otpm: 0 })
+  assert.equal(none.binding, 'concurrency')
+  assert.equal(none.usefulConcurrency, 0)
+  const nothing = plan({ ...DEFAULT_RATE, rpm: 0, itpm: 0, otpm: 0, concurrency: 0 })
+  assert.equal(nothing.binding, null)
+  assert.equal(nothing.hoursToClear, Infinity)
+  const tight = plan({ ...DEFAULT_RATE, deadlineHours: 4 })
+  assert.equal(tight.deadline.met, false)
+  close(tight.deadline.callsPerMinNeeded, 500)
+  close(tight.deadline.needed.itpm, 500 * 6000 / 0.8)
+  assert.equal(tight.deadline.needed.concurrency, 100)
+})

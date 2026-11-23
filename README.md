@@ -1,6 +1,6 @@
 # AI buyer tools
 
-Fifteen free, single-purpose tools for practical AI decisions. Hosted at **https://seyhunakyurek.com/tools**. Run or host your own copy from this repo.
+Sixteen free, single-purpose tools for practical AI decisions. Hosted at **https://seyhunakyurek.com/tools**. Run or host your own copy from this repo.
 
 | tool | what it answers |
 |---|---|
@@ -19,6 +19,7 @@ Fifteen free, single-purpose tools for practical AI decisions. Hosted at **https
 | [RAG vs long context cost calculator](https://seyhunakyurek.com/tools/rag-vs-long-context-calculator) | Whole corpus in a cached prompt, or retrieve chunks per query? |
 | [Agent reliability calculator](https://seyhunakyurek.com/tools/agent-reliability-calculator) | End-to-end accuracy of a multi-step agent, and which step to fix |
 | [LLM eval A/B test calculator](https://seyhunakyurek.com/tools/llm-eval-ab-test-calculator) | Is prompt or model B really better than A on the same golden set? |
+| [LLM rate limit planner](https://seyhunakyurek.com/tools/llm-rate-limit-planner) | How long a backlog takes under your API rate limits, and how many workers to run |
 
 Everything runs in the browser. Nothing you type is sent anywhere.
 
@@ -52,6 +53,7 @@ Links use hash routes (`#/ai-token-cost-estimator`), so `dist/` works from any f
   - `rag-vs-long-context.ts`: a cached whole-corpus prompt against retrieval per query, with the break-even volume.
   - `agent-reliability.ts`: end-to-end accuracy of a multi-step agent from each step's accuracy, check catch rate and retries.
   - `eval-ab-test.ts`: paired comparison of two prompts or models on one golden set: exact McNemar test, Bonett–Price interval, Connor sample size.
+  - `rate-limit.ts`: time to clear a backlog under requests, input- and output-token per-minute limits and a worker pool, with Little's law for the concurrency worth running.
 - `src/components/tools/`: the React UI, one component per tool, styled by `tools.css` and `src/theme.css`.
 - `tests/tools.test.mjs`: unit tests, including textbook values for the statistics.
 

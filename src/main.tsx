@@ -17,6 +17,7 @@ import RagVsLongContext from "@/components/tools/RagVsLongContext"
 import AgentReliability from "@/components/tools/AgentReliability"
 import EvalAbTest from "@/components/tools/EvalAbTest"
 import RateLimitPlanner from "@/components/tools/RateLimitPlanner"
+import CacheTtl from "@/components/tools/CacheTtl"
 import ShareResult from "@/components/tools/ShareResult"
 import "./theme.css"
 import "@/components/tools/tools.css"
@@ -38,6 +39,7 @@ const UI: Record<string, ComponentType> = {
   "agent-reliability-calculator": AgentReliability,
   "llm-eval-ab-test-calculator": EvalAbTest,
   "llm-rate-limit-planner": RateLimitPlanner,
+  "prompt-cache-ttl-calculator": CacheTtl,
 }
 
 // Hash routes (#/ai-token-cost-estimator) so the build works on any static host.

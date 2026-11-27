@@ -601,3 +601,46 @@ test('rate limit planner: cache reads, headroom, zero limits and deadlines', () 
   close(tight.deadline.needed.itpm, 500 * 6000 / 0.8)
   assert.equal(tight.deadline.needed.concurrency, 100)
 })
+
+// --- prompt cache TTL
+import { compareTtl, DEFAULT_CACHE_TTL } from '../src/lib/tools/cache-ttl.ts'
+
+test('cache ttl: random arrivals at 6 an hour favour the 1-hour cache', () => {
+  const r = compareTtl('claude-sonnet-5-5', DEFAULT_CACHE_TTL)
+  const [none, five, hour] = r.strategies
+  // 60 requests a day × 22 days × 20,000 tokens × $2/M
+  close(none.monthly, 60 * 22 * 0.02 * 2)
+  // 5-minute: 1 + 59 × e^(−0.1 × 5) writes a day at $2.50/M, the rest read at $0.10/M
+  const w5 = 1 + 59 * Math.exp(-0.5)
+  close(five.writesPerDay, w5)
+  close(five.monthly, 22 * 0.02 * (w5 * 2.5 + (60 - w5) * 0.1))
+  // 1-hour: 1 + 59 × e^(−6) writes at 2 × $2/M
+  const w1 = 1 + 59 * Math.exp(-6)
+  close(hour.monthly, 22 * 0.02 * (w1 * 4 + (60 - w1) * 0.1))
+  assert.equal(r.best.strategy, '1-hour')
+  close(r.savingVsNone, none.monthly - hour.monthly)
+  assert.equal(r.strategies.length, 4)
+})
+
+test('cache ttl: steady traffic, keep-alive, low rates and short prefixes', () => {
+  // 12 an hour, evenly spaced: every gap is exactly 5 minutes, so the 5-minute cache always hits
+  const steady = compareTtl('claude-sonnet-5-5', { ...DEFAULT_CACHE_TTL, requestsPerHour: 12, steady: true })
+  assert.equal(steady.strategies[1].writesPerDay, 1)
+  assert.equal(steady.best.strategy, '5-minute')
+  // 6 an hour, evenly spaced: the 5-minute cache writes on every request and costs more than none
+  const sparse = compareTtl('claude-sonnet-5-5', { ...DEFAULT_CACHE_TTL, steady: true })
+  assert.ok(sparse.strategies[1].monthly > sparse.strategies[0].monthly)
+  // keep-alive at 10-minute spacing, ping every 4.5 min: 2 pings per gap
+  const ka = compareTtl('claude-fable-5-2', { ...DEFAULT_CACHE_TTL, steady: true, keepAlive: true })
+  close(ka.strategies[3].pingsPerDay, 59 * 2)
+  // keep-alive is only chosen when the box is ticked
+  assert.notEqual(compareTtl('claude-fable-5-2', { ...DEFAULT_CACHE_TTL, requestsPerHour: 1 }).best.strategy, 'keep-alive')
+  assert.equal(compareTtl('claude-fable-5-2', { ...DEFAULT_CACHE_TTL, requestsPerHour: 1, keepAlive: true }).best.strategy, 'keep-alive')
+  // one request an hour or less: nothing to reuse within the day on Sonnet
+  assert.equal(compareTtl('claude-sonnet-5-5', { ...DEFAULT_CACHE_TTL, requestsPerHour: 0.5 }).best.strategy, 'none')
+  // under 512 tokens nothing caches
+  const tiny = compareTtl('claude-sonnet-5-5', { ...DEFAULT_CACHE_TTL, prefixTokens: 400 })
+  assert.equal(tiny.cacheable, false)
+  assert.equal(tiny.best.strategy, 'none')
+  assert.equal(tiny.sweep.every(s => s.best === 'none'), true)
+})

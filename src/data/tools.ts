@@ -221,6 +221,20 @@ export const tools: Tool[] = [
       { q: "What if the deadline is not met?", a: "The result lists the limit each dimension would need. Lower the binding one first: trim the prompt or cache more of it if input tokens bind, cap max_tokens or shorten the output if output tokens bind, or add workers if concurrency binds. Then ask your provider for a higher tier. If the work can wait up to 24 hours, the Batch API has its own queue and halves the price." },
     ],
   },
+  {
+    slug: "prompt-cache-ttl-calculator",
+    name: "Prompt cache TTL calculator",
+    short: "5-minute or 1-hour prompt cache: which is cheaper for your traffic",
+    description: "Is the 5-minute or the 1-hour prompt cache cheaper for your traffic? Hit rate, cache writes and monthly cost of a cached Claude prefix, by request rate.",
+    intro: "Prompt caching only pays when the next request arrives before the cache expires. A support bot busy all day keeps a 5-minute cache warm on its own. An intake agent that sees six documents an hour misses most of the time, and pays the 1.25× write price on every miss. Enter the size of the cached prefix and how often requests that share it arrive, and you get the hit rate, the writes a day and the monthly cost of no caching, the 5-minute cache, the 1-hour cache and a keep-alive ping, with the rates at which the answer changes.",
+    faqs: [
+      { q: "How is the hit rate worked out?", a: "A request reads the cache when the previous request sharing the prefix started less than one TTL earlier, since every read resets the timer. With random arrivals the gap between requests is exponential, so a request misses with probability e^(−rate × TTL). With evenly spaced requests it misses only if the spacing is longer than the TTL. The first request of each active day always writes." },
+      { q: "What do writes and reads cost?", a: "On the Claude API a cache write costs 1.25× the base input price on the 5-minute TTL and 2× on the 1-hour TTL. A read costs the cache-read rate: 0.05× on Opus 5.5 and Sonnet 5.5, 0.025× on Fable 5.2 and 0.1× on Haiku 5.5. The 1-hour write costs more, so it needs gaps that the 5-minute cache would miss to pay for itself." },
+      { q: "What is a keep-alive ping?", a: "While idle, re-send the previous request with max_tokens set to 0 shortly before the 5-minute entry expires. It refreshes the timer and bills one cache read, with no output. It is cheapest where reads are nearly free and gaps are long, but it needs a scheduler and does not work with streaming, structured outputs or the Batch API." },
+      { q: "Is there a minimum prompt size?", a: "Yes. Prefixes shorter than the model's minimum silently don't cache: 512 tokens on the current Claude models, and 1,024 to 4,096 on some older ones. Check the usage fields of a response: cache_read_input_tokens should be above zero after the first request." },
+      { q: "Does caching change my rate limits?", a: "On current Claude models, tokens read from the cache don't count toward the input-tokens-per-minute limit, so a higher hit rate also buys throughput. The LLM rate limit planner shows what that does to a backlog." },
+    ],
+  },
 ]
 
 export const getTool = (slug: string) => tools.find((t) => t.slug === slug) ?? null

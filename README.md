@@ -1,6 +1,6 @@
 # AI buyer tools
 
-Sixteen free, single-purpose tools for practical AI decisions. Hosted at **https://seyhunakyurek.com/tools**. Run or host your own copy from this repo.
+Seventeen free, single-purpose tools for practical AI decisions. Hosted at **https://seyhunakyurek.com/tools**. Run or host your own copy from this repo.
 
 | tool | what it answers |
 |---|---|
@@ -20,6 +20,7 @@ Sixteen free, single-purpose tools for practical AI decisions. Hosted at **https
 | [Agent reliability calculator](https://seyhunakyurek.com/tools/agent-reliability-calculator) | End-to-end accuracy of a multi-step agent, and which step to fix |
 | [LLM eval A/B test calculator](https://seyhunakyurek.com/tools/llm-eval-ab-test-calculator) | Is prompt or model B really better than A on the same golden set? |
 | [LLM rate limit planner](https://seyhunakyurek.com/tools/llm-rate-limit-planner) | How long a backlog takes under your API rate limits, and how many workers to run |
+| [Prompt cache TTL calculator](https://seyhunakyurek.com/tools/prompt-cache-ttl-calculator) | 5-minute or 1-hour prompt cache: which is cheaper for your traffic |
 
 Everything runs in the browser. Nothing you type is sent anywhere.
 
@@ -54,6 +55,7 @@ Links use hash routes (`#/ai-token-cost-estimator`), so `dist/` works from any f
   - `agent-reliability.ts`: end-to-end accuracy of a multi-step agent from each step's accuracy, check catch rate and retries.
   - `eval-ab-test.ts`: paired comparison of two prompts or models on one golden set: exact McNemar test, Bonett–Price interval, Connor sample size.
   - `rate-limit.ts`: time to clear a backlog under requests, input- and output-token per-minute limits and a worker pool, with Little's law for the concurrency worth running.
+  - `cache-ttl.ts`: hit rate and monthly cost of a cached prefix on no cache, the 5-minute and 1-hour TTLs and a keep-alive ping, from the request rate.
 - `src/components/tools/`: the React UI, one component per tool, styled by `tools.css` and `src/theme.css`.
 - `tests/tools.test.mjs`: unit tests, including textbook values for the statistics.
 

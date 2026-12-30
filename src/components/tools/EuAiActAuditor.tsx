@@ -98,7 +98,7 @@ export default function EuAiActAuditor() {
           )}
           {r.penalty && <p className="tl-note">Penalty exposure: {r.penalty}</p>}
           <button type="button" className="btn btn--secondary tl-btn" onClick={copy}>{copied ? "copied as markdown" : "copy result as markdown"}</button>
-          <p className="tl-note">Screening aid, not legal advice. Dates follow Art. 113 of Regulation (EU) 2024/1689. The Commission's Digital Omnibus proposal (November 2025) would push the high-risk dates back; check whether it has been adopted. Nothing you enter leaves your browser.</p>
+          <p className="tl-note">Screening aid, not legal advice. Dates follow Art. 113 of Regulation (EU) 2024/1689 as amended by the Digital Omnibus on AI (Regulation (EU) 2026/1744). Nothing you enter leaves your browser.</p>
         </section>
       </div>
     </div>

@@ -117,7 +117,9 @@ test('EU AI Act: Annex III is high-risk; derogation blocked by profiling', () =>
 
 test('EU AI Act: provider duties, Annex I date, transparency and GPAI', () => {
   const prov = classify({ ...EMPTY_ANSWERS, role: 'provider', annexI: true })
-  assert.ok(prov.obligations.some(o => o.ref === 'Art. 9' && o.from === '2 August 2027'))
+  assert.ok(prov.obligations.some(o => o.ref === 'Art. 9' && o.from === '2 August 2028'))
+  const credit = classify({ ...EMPTY_ANSWERS, role: 'provider', annexIII: ['essential-services'] })
+  assert.ok(credit.obligations.some(o => o.ref === 'Art. 9' && o.from === '2 December 2027'))
   const bot = classify({ ...EMPTY_ANSWERS, transparency: ['interacts'] })
   assert.equal(bot.tier, 'limited')
   assert.ok(bot.obligations.some(o => o.ref === 'Art. 50(1)'))

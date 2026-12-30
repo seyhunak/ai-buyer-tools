@@ -63,7 +63,7 @@ Links use hash routes (`#/ai-token-cost-estimator`), so `dist/` works from any f
 
 - **Prices change.** Check `pricing.ts` against https://platform.claude.com/docs/en/about-claude/pricing.
 - **The EU AI Act and GDPR DPIA tools are screening aids, not legal advice.** National data protection authorities publish their own DPIA lists (Art. 35(4)).
-- **The EU AI Act tool** The Commission's Digital Omnibus proposal (November 2025) would move the high-risk dates. Check whether it has been adopted.
+- **The EU AI Act tool** Dates follow the Digital Omnibus on AI (Regulation (EU) 2026/1744): Annex III high-risk from 2 December 2027, Annex I from 2 August 2028.
 - **The fit scorer's weights and savings shares are judgement calls.** They are in the code so you can change them.
 
 ## License

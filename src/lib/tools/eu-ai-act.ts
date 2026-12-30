@@ -61,12 +61,15 @@ export type Result = {
   penalty: string | null
 }
 
-// Application dates from Art. 113.
+// Application dates from Art. 113, as amended by the Digital Omnibus on AI
+// (Regulation (EU) 2026/1744, in force 27 July 2026), which moved the
+// high-risk dates back. Transparency (Art. 50) still applies from 2 August 2026.
 export const DATES = {
   prohibitions: "2 February 2025",
   gpai: "2 August 2025",
   general: "2 August 2026",
-  annexI: "2 August 2027",
+  annexIII: "2 December 2027",
+  annexI: "2 August 2028",
 } as const
 
 const pick = (all: Option[], ids: string[]) => all.filter((o) => ids.includes(o.id))
@@ -128,7 +131,7 @@ export function classify(a: Answers): Result {
   }))
 
   if (highRisk) {
-    const from = a.annexI ? DATES.annexI : DATES.general
+    const from = a.annexI ? DATES.annexI : DATES.annexIII
     const reasons = [
       ...(a.annexI ? ["Safety component of a product covered by Annex I legislation that needs third-party conformity assessment (Art. 6(1))."] : []),
       ...annexIII.map((o) => `${o.label} (${o.ref}, Art. 6(2)).`),
